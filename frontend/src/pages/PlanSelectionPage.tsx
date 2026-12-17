@@ -3,16 +3,18 @@ import PlanSelector from '../components/PlanSelector'
 import { getCategories } from '../services/categories'
 import { getInsurers } from '../services/insurers'
 import { getPlans } from '../services/plans'
+import { getCoverages } from '../services/coverages'
 import InsuranceApplicationPage from './InsuranceApplicationPage'
 import OrderQuotePage from './OrderQuotePage'
 import type { InsuranceCategory } from '../types/category'
 import type { InsuranceCompany } from '../types/insurer'
-import type { InsurancePlan } from '../types/plan'
+import type { CoverageOption, InsurancePlan } from '../types/plan'
 import type { CreatedOrder } from '../services/orders'
 
 interface PlanSelectionData {
   insurers: InsuranceCompany[]
   categories: InsuranceCategory[]
+  coverages: CoverageOption[]
   plans: InsurancePlan[]
 }
 
@@ -34,10 +36,11 @@ function PlanSelectionPage() {
     Promise.all([
       getInsurers(controller.signal),
       getCategories(controller.signal),
+      getCoverages(controller.signal),
       getPlans(controller.signal),
     ])
-      .then(([insurers, categories, plans]) => {
-        if (!controller.signal.aborted) setData({ insurers, categories, plans })
+      .then(([insurers, categories, coverages, plans]) => {
+        if (!controller.signal.aborted) setData({ insurers, categories, coverages, plans })
       })
       .catch((reason: unknown) => {
         if (controller.signal.aborted) return
@@ -83,6 +86,7 @@ function PlanSelectionPage() {
           plans={data.plans}
           companyOptions={data.insurers.map((insurer) => insurer.name)}
           typeOptions={data.categories.map((category) => category.name)}
+          coverageOptions={data.coverages}
           onContinue={(selectedPlans) => {
             setHomeMessage('')
             setApplicationPlans(selectedPlans)

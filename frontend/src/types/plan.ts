@@ -23,8 +23,13 @@ export type PlanSortOrder = 'low' | 'high' | 'cover'
 export interface PlanFilters {
   types: string[]
   companies: string[]
-  coverageTerms: CoverageTerm[]
+  coverageIds: number[]
   maxPrice: number
   ageFrom: number | null
   ageTo: number | null
+}
+
+export interface CoverageOption {
+  id: number
+  name: string
 }

@@ -55,14 +55,20 @@ export interface CreatedOrder {
   updated_at: string
 }
 
+export interface OrderStatusResponse {
+  id: number
+  status: string
+  updated_at: string
+}
+
 export function createOrder(order: CreateOrderRequest): Promise<CreatedOrder> {
   return apiPost<CreatedOrder>('/api/orders', order)
 }
 
 export function cancelOrder(orderId: number): Promise<void> {
-  return apiPatch(`/api/orders/${orderId}/cancel`)
+  return apiPatch<void>(`/api/orders/${orderId}/cancel`)
 }
 
-export function completeOrder(orderId: number): Promise<void> {
-  return apiPatch(`/api/orders/${orderId}/complete`)
+export function completeOrder(orderId: number): Promise<OrderStatusResponse> {
+  return apiPatch<OrderStatusResponse>(`/api/orders/${orderId}/complete`)
 }

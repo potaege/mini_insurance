@@ -7,6 +7,8 @@ const coveragesRoutes = require('./routes/coverages');
 const planCoveragesRoutes = require('./routes/planCoverages');
 const premiumRatesRoutes = require('./routes/premiumRates');
 const ordersRoutes = require('./routes/orders');
+const swaggerUi = require('swagger-ui-express');
+const openapiDocument = require('./docs/openapi');
 const errorHandler = require('./middlewares/errorHandler');
 
 const app = express();
@@ -26,6 +28,7 @@ app.get('/api/health/database', async (req, res, next) => {
   }
 });
 
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapiDocument));
 app.use('/api/insurers', insurersRoutes);
 app.use('/api/categories', categoriesRoutes);
 app.use('/api/plans', plansRoutes);

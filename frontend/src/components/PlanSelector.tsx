@@ -3,12 +3,12 @@ import PlanFiltersDialog from './PlanFiltersDialog'
 import PlanSearch from './PlanSearch'
 import PlanTable from './PlanTable'
 import SelectionBar from './SelectionBar'
-import type { InsurancePlan, PlanFilters, PlanSortOrder } from '../types/plan'
+import type { CoverageOption, InsurancePlan, PlanFilters, PlanSortOrder } from '../types/plan'
 
 const INITIAL_FILTERS: PlanFilters = {
   types: [],
   companies: [],
-  coverageTerms: [],
+  coverageIds: [],
   maxPrice: 40000,
   ageFrom: null,
   ageTo: null,
@@ -18,6 +18,7 @@ interface PlanSelectorProps {
   plans: InsurancePlan[]
   companyOptions: string[]
   typeOptions: string[]
+  coverageOptions: CoverageOption[]
   onContinue?: (selectedPlans: InsurancePlan[]) => void
   continueMessage?: string
 }
@@ -26,6 +27,7 @@ function PlanSelector({
   plans,
   companyOptions,
   typeOptions,
+  coverageOptions,
   onContinue,
   continueMessage,
 }: PlanSelectorProps) {
@@ -37,10 +39,6 @@ function PlanSelector({
 
   const types = useMemo(() => [...new Set(typeOptions)], [typeOptions])
   const companies = useMemo(() => [...new Set(companyOptions)], [companyOptions])
-  const coverageTerms = useMemo(
-    () => [...new Set(plans.flatMap((plan) => plan.coverages.map((coverage) => coverage.term)))],
-    [plans],
-  )
   const shownPlans = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase()
 
@@ -49,14 +47,15 @@ function PlanSelector({
         `${plan.name} ${plan.company}`.toLocaleLowerCase().includes(normalizedQuery)
         && (!filters.types.length || filters.types.includes(plan.type))
         && (!filters.companies.length || filters.companies.includes(plan.company))
-        && (!filters.coverageTerms.length
-          || plan.coverages.some((coverage) => filters.coverageTerms.includes(coverage.term)))
+        && (!filters.coverageIds.length
+          || filters.coverageIds.every((coverageId) =>
+            plan.coverages.some((coverage) => coverage.id === coverageId)))
         && (filters.maxPrice === 40000 || (plan.price !== null && plan.price <= filters.maxPrice))
         && (filters.ageFrom === null && filters.ageTo === null
           || plan.minAge !== null
             && plan.maxAge !== null
-            && (filters.ageFrom === null || plan.minAge <= filters.ageFrom)
-            && (filters.ageTo === null || plan.maxAge >= filters.ageTo))
+            && (filters.ageFrom === null || plan.maxAge >= filters.ageFrom)
+            && (filters.ageTo === null || plan.minAge <= filters.ageTo))
       ))
       .sort((a, b) => {
         if (sort === 'cover') return b.cover - a.cover
@@ -72,7 +71,7 @@ function PlanSelector({
   )
   const activeFilterCount = filters.types.length
     + filters.companies.length
-    + filters.coverageTerms.length
+    + filters.coverageIds.length
     + Number(filters.maxPrice < 40000)
     + Number(filters.ageFrom !== null || filters.ageTo !== null)
 
@@ -138,7 +137,7 @@ function PlanSelector({
         open={filterOpen}
         types={types}
         companies={companies}
-        coverageTerms={coverageTerms}
+        coverages={coverageOptions}
         filters={filters}
         onChange={setFilters}
         onReset={resetFilters}

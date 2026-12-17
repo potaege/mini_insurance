@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react'
-import type { CoverageTerm, PlanFilters } from '../types/plan'
+import type { CoverageOption, PlanFilters } from '../types/plan'
 
 interface PlanFiltersDialogProps {
   open: boolean
   types: string[]
   companies: string[]
-  coverageTerms: CoverageTerm[]
+  coverages: CoverageOption[]
   filters: PlanFilters
   onChange: (filters: PlanFilters) => void
   onReset: () => void
@@ -17,7 +17,7 @@ function PlanFiltersDialog({
   open,
   types,
   companies,
-  coverageTerms,
+  coverages,
   filters,
   onChange,
   onReset,
@@ -44,11 +44,11 @@ function PlanFiltersDialog({
     })
   }
 
-  function toggleCoverageTerm(value: CoverageTerm) {
-    const values = filters.coverageTerms
+  function toggleCoverageId(value: number) {
+    const values = filters.coverageIds
     onChange({
       ...filters,
-      coverageTerms: values.includes(value)
+      coverageIds: values.includes(value)
         ? values.filter((item) => item !== value)
         : [...values, value],
     })
@@ -101,15 +101,15 @@ function PlanFiltersDialog({
       </fieldset>
 
       <fieldset>
-        <legend>เงื่อนไขการคุ้มครอง</legend>
-        {coverageTerms.map((term) => (
-          <label className="check" key={term}>
+        <legend>ความคุ้มครอง</legend>
+        {coverages.map((coverage) => (
+          <label className="check" key={coverage.id}>
             <input
               type="checkbox"
-              checked={filters.coverageTerms.includes(term)}
-              onChange={() => toggleCoverageTerm(term)}
+              checked={filters.coverageIds.includes(coverage.id)}
+              onChange={() => toggleCoverageId(coverage.id)}
             />
-            {term}
+            {coverage.name}
           </label>
         ))}
       </fieldset>

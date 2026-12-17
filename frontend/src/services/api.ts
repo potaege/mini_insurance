@@ -51,11 +51,12 @@ export async function apiPost<T>(
   return response.json() as Promise<T>
 }
 
-export async function apiPatch(path: string): Promise<void> {
+export async function apiPatch<T>(path: string): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method: 'PATCH',
     headers: { Accept: 'application/json' },
   })
 
   if (!response.ok) await throwRequestError(response)
+  return response.json() as Promise<T>
 }

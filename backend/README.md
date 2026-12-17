@@ -26,6 +26,7 @@ Node.js and Express backend API with a MySQL connection pool.
 
 - `GET /api/health` checks that the API is running.
 - `GET /api/health/database` checks that the API can reach MySQL.
+- `GET /api/docs` opens the Swagger UI for the API.
 - `GET /api/insurers` lists insurers.
 - `GET /api/insurers/:id` reads one insurer.
 - `POST /api/insurers` creates an insurer with `{ "name": "..." }`.
